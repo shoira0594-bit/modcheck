@@ -20,7 +20,7 @@ for n,p,r,a,t in T:
 for n,v in M.items():
     open(n+".h","w").write("#pragma once\n%s\n%s\n" % (v[0], "".join(f[0]+";\n" for f in v[1])))
 def chk(n, code):
-    open("c.cpp","w").write(code); return bool(check("c.cpp", n+".h"))
+    open("c.cpp","w").write(code); p = check("c.cpp", n+".h"); assert "kompilyatsiya xatosi" not in p, "kompilyatsiya ishlamadi: " + n; return bool(p)
 print("moduls", len(mods))
 print("FP", sum(chk(n,c) for n,c in correct), "/", len(correct))
 for d in ("cerr","ofstream","fputs","global","cout","printf","main","static_local","static_global"):

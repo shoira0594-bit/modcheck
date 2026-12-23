@@ -1,5 +1,8 @@
 import os, re, subprocess, sys, tempfile
 
+CXX = os.environ.get("CXX", "g++")
+NM = os.environ.get("NM", "nm")
+
 def strip(code):
     """Izohlar va satr literallarini olib tashlaydi."""
     return re.sub(r'//[^\n]*|/\*.*?\*/|"(\\.|[^"\\\n])*"|\'(\\.|[^\'\\\n])+\'', " ", code, flags=re.S)
@@ -7,7 +10,7 @@ def strip(code):
 SKIP = (".", "std::", "__", "_GLOBAL_", "DW.ref", "vtable for", "VTT for",
         "typeinfo ", "guard variable for")
 C_IO = {"printf", "fprintf", "vprintf", "vfprintf", "scanf", "fscanf", "puts", "fputs",
-        "putchar", "getchar", "putc", "getc", "fputc", "fgetc", "gets", "fgets", "fopen",
+        "vscanf", "vfscanf", "putchar", "getchar", "putc", "getc", "fputc", "fgetc", "gets", "fgets", "fopen",
         "freopen", "fread", "fwrite", "perror", "read", "write", "open"}
 
 def is_io(name):
@@ -27,12 +30,12 @@ def check(cpp, header="array_utils.h"):
         problems.append("o'z .h fayli ulanmagan")
     with tempfile.TemporaryDirectory() as d:
         obj = os.path.join(d, "m.o")
-        build = subprocess.run(["g++", "-c", "-fkeep-inline-functions", "-I.", cpp, "-o", obj], capture_output=True)
+        build = subprocess.run([CXX, "-std=c++17", "-c", "-I.", cpp, "-o", obj], capture_output=True)
         if build.returncode != 0:
             return problems + ["kompilyatsiya xatosi"]
-        nm = subprocess.run(["nm", "-C", obj], capture_output=True, text=True, check=True).stdout
+        nm = subprocess.run([NM, "-C", obj], capture_output=True, text=True, check=True).stdout
         # ELF: faqat o'qiladigan bo'limdagi belgilar o'zgaruvchi emas
-        sysv = subprocess.run(["nm", "-C", "-f", "sysv", obj], capture_output=True, text=True).stdout
+        sysv = subprocess.run([NM, "-C", "-f", "sysv", obj], capture_output=True, text=True).stdout
         readonly = {p[0].strip() for p in (l.split("|") for l in sysv.splitlines())
                     if len(p) == 7 and p[6].strip().startswith((".rodata", ".data.rel.ro"))}
     io = False
