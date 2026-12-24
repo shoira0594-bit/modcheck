@@ -30,7 +30,7 @@ def check(cpp, header="array_utils.h"):
         problems.append("o'z .h fayli ulanmagan")
     with tempfile.TemporaryDirectory() as d:
         obj = os.path.join(d, "m.o")
-        build = subprocess.run([CXX, "-std=c++17", "-c", "-I.", cpp, "-o", obj], capture_output=True)
+        build = subprocess.run([CXX, "-std=c++17", "-fkeep-inline-functions", "-c", "-I.", cpp, "-o", obj], capture_output=True)
         if build.returncode != 0:
             return problems + ["kompilyatsiya xatosi"]
         nm = subprocess.run([NM, "-C", obj], capture_output=True, text=True, check=True).stdout
